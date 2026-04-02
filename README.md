@@ -1,116 +1,298 @@
 # STUDY Agent
 
-`clean-agent` is a clean-room starter project for rebuilding a terminal-first AI agent without copying the reverse-engineered code in this repository.
+`clean-agent-standalone` is a clean-room, terminal-first AI agent project that rebuilds a modern agent runtime without copying proprietary source code.
 
-## Goals
+It is designed as an independent TypeScript project with:
 
-- Keep the architecture close to a modern agent runtime.
-- Avoid reusing proprietary implementation details.
-- Provide a small, understandable codebase that we can extend safely.
+- a conversational terminal UX
+- session persistence and replay
+- tool execution and delegation
+- team/coordinator workflows
+- skills, profiles, and output styles
+- runtime diagnostics, snapshots, and recovery
+- an experience-transfer foundation for cross-task generalization
 
-## Current Features
+## What This Project Is
 
-- Interactive terminal REPL
-- Session persistence to `.clean-agent/sessions`
-- Runtime snapshot persistence to `.clean-agent/snapshots`
-- Tool registry
-- Permission gate
-- Multi-step tool execution loop
-- Built-in tools:
-  - `bash`
-  - `background_bash`
-  - `read_file`
-  - `write_file`
-  - `tasks_list`
-  - `task_get`
-  - `task_stop`
-  - `todo_write`
-  - `delegate`
-- Pluggable model interface
-- Local heuristic model for offline use
-- OpenAI-compatible model adapter via environment variables
+This project is not just a toy REPL.
+
+It is a standalone runtime that tries to capture the useful architecture of a full agent system:
+
+- agent loop
+- tool orchestration
+- sub-agent delegation
+- session recovery
+- team task coordination
+- skill loading
+- structured runtime services
+- observable terminal UX
+
+The implementation is clean-room and intentionally independent from the source repository being studied.
+
+## Current Highlights
+
+- Terminal chat UX with welcome screen, input box, and lightweight conversation styling
+- Animated terminal waiting state with a stick-figure runner
+- Session persistence under `.clean-agent/sessions`
+- Resume by latest session or explicit session id
+- Full transcript preview on resume
+- Session search, inspect, clone, and replay flows
+- Runtime snapshots under `.clean-agent/snapshots`
+- Runtime log and doctor diagnostics
+- Heuristic local model for offline use
+- OpenAI-compatible model adapter for real providers
+- Built-in tools for shell, files, search, delegation, tasks, and web fetch/search
+- Team and coordinator mode with mailbox and task board
+- Skills, agent profiles, and output styles loaded from local directories
+- Experience transfer / repair framework already wired into the runtime
+
+For the full implemented surface area, see:
+
+- [IMPLEMENTED_FEATURES.md](/home/ubuntu/dev/clean-agent-standalone/IMPLEMENTED_FEATURES.md)
 
 ## Quick Start
 
 ```bash
-cd clean-agent
+cd /home/ubuntu/dev/clean-agent-standalone
 npm install
 npm run build
 npm start
 ```
 
-## Real Model Mode
+## Run With A Real Model
 
-You can switch from the heuristic model to an OpenAI-compatible endpoint.
+Use an OpenAI-compatible provider:
 
 ```bash
-export CLEAN_AGENT_MODEL=openai
-export OPENAI_API_KEY=your_key
-export OPENAI_MODEL=gpt-4.1-mini
+CLEAN_AGENT_MODEL="openai" \
+OPENAI_API_KEY="your_key" \
+OPENAI_BASE_URL="https://api.deepseek.com" \
+OPENAI_MODEL="deepseek-chat" \
 npm start
 ```
 
-Optional overrides:
+## Resume A Conversation
 
-- `OPENAI_BASE_URL`
-- `OPENAI_MODEL`
+Resume the latest session:
 
-## Example Prompts
+```bash
+npm start -- --resume-latest
+```
 
-- `help`
-- `list files in this repo`
-- `show package.json`
-- `run pwd`
-- `write tmp-demo.txt hello from the agent`
-- `summarize the package.json file`
-- `background npm test`
-- `tasks`
-- `task <id>`
-- `stop task <id>`
-- `plan scaffold api; add auth; write tests`
-- `delegate summarize package.json and explain the scripts`
+Resume a specific session:
 
-## Session Controls
+```bash
+npm start -- --resume <session-id>
+```
 
-- `npm start -- --resume-latest`
-- `npm start -- --session <session-id>`
-- `npm start -- --resume <session-id>`
-- `/session`
-- `/history`
+Equivalent legacy form:
+
+```bash
+npm start -- --session <session-id>
+```
+
+Example with a real model:
+
+```bash
+CLEAN_AGENT_MODEL="openai" \
+OPENAI_API_KEY="your_key" \
+OPENAI_BASE_URL="https://api.deepseek.com" \
+OPENAI_MODEL="deepseek-chat" \
+npm start -- --resume <session-id>
+```
+
+## Skills And Generalization
+
+The project already has a real `skills` layer, not just a placeholder.
+
+Current skill capabilities:
+
+- load skills dynamically from `.clean-agent/skills`
+- support `skill.json`
+- support `skill.md` / `*.skill.md` with YAML frontmatter
+- support `include` composition
+- support `parameters` substitution
+- allow skills to register tools
+- allow skills to register slash commands
+
+Why this matters for generalization:
+
+- skills are not hardcoded into one specific task
+- the same skill package can be reused across different sessions and goals
+- skill instructions can be parameterized instead of duplicated
+- loaded skills plug into the same runtime used by the main agent, delegated agents, and team flows
+
+This means the project already supports reusable task capability packs, even though stronger automatic skill selection and deeper experience-guided orchestration are still being improved.
+
+## Main Runtime Capabilities
+
+### Agent Runtime
+
+- multi-step agent loop
+- tool call execution
+- permission gate
+- context compression
+- token/cost tracking
+- delegated agent support
+
+### Session And Recovery
+
+- save sessions
+- inspect sessions
+- preview sessions
+- search sessions
+- clone sessions
+- replay sessions
+- bridge export/import/restore
+
+### Tools
+
+Built-in tool families include:
+
+- shell tools
+- file tools
+- search tools
+- task tools
+- delegation tools
+- session export tools
+- web fetch/search tools
+
+### Team / Coordinator
+
+- team creation and member registration
+- task board
+- task dispatch and claiming
+- worker completion reporting
+- coordinator planning and assignment
+- proactive scan loop
+
+### Runtime Observability
+
+- runtime snapshots
+- runtime logs
+- environment/version inspection
+- conversation summary
+- doctor diagnostics
+- worktree inspection
+
+## Important CLI Commands
+
+### Session
+
 - `/sessions`
-- `/tasks`
-- `/task <id>`
-- `/stop-task <id>`
-- `/env`
-- `/version`
-- `/summary`
-- `/persist [name]`
-- `/snapshots [list|show <name>]`
+- `/resume`
+- `/resume inspect <session-id>`
+- `/resume preview <session-id> [limit]`
 - `/session-info [session-id]`
 - `/session-search <query>`
 - `/replay clone <session-id> [target]`
 - `/replay run <session-id> <prompt>`
+
+### Runtime
+
+- `/doctor`
+- `/logs`
 - `/logs tail [count]`
+- `/env`
+- `/version`
+- `/summary`
+- `/services`
 
-## Architecture
+### Snapshots
 
-- `src/index.ts`: process entrypoint
-- `src/cli.ts`: REPL
-- `src/agent/Agent.ts`: conversation loop
-- `src/agent/ToolRegistry.ts`: tool registration and execution
-- `src/agent/PermissionGate.ts`: allow/deny policy
-- `src/agent/SessionStore.ts`: transcript persistence
-- `src/agent/TaskManager.ts`: background task lifecycle
-- `src/model/ModelClient.ts`: model interface
-- `src/model/HeuristicModelClient.ts`: local placeholder model
-- `src/model/OpenAICompatibleModelClient.ts`: real API adapter
-- `src/model/createModelClient.ts`: model selection
-- `src/tools/*`: built-in tools
+- `/persist [name]`
+- `/snapshots`
+- `/snapshots show <name>`
 
-## Next Steps
+### Tools / Planning
 
-- Add richer subagent coordination
-- Add richer permission scopes
-- Add streaming output
-- Add persistent live task reattachment across restarts
-# ai-gent
+- `/tool-search`
+- `/decompose <goal>`
+- `/compact`
+- `/cost`
+
+### Governance / Settings
+
+- `/provider`
+- `/permissions`
+- `/hooks-control`
+- `/settings`
+- `/flags`
+
+### Skills / Profiles / Styles
+
+- `/skills`
+- `/skills-search`
+- `/agents`
+- `/output-style`
+
+### Team / Coordination
+
+- `/team`
+- `/team-member`
+- `/team-tasks`
+- `/team-add-task`
+- `/team-claim`
+- `/team-complete`
+- `/team-inbox`
+- `/team-message`
+- `/coordinator`
+- `/proactive`
+
+### Tasks
+
+- `/tasks`
+- `/task <id>`
+- `/stop-task <id>`
+- `/task-runs`
+- `/task-run <prompt>`
+
+### MCP
+
+- `/mcp-connect <name> <command> [args...]`
+- `/mcp-disconnect <name>`
+- `/mcp-list`
+
+## Project Layout
+
+Key directories:
+
+- `src/agent`: agent loop, sessions, permissions, tool execution
+- `src/skills`: dynamic skill loading and catalog
+- `src/experience`: transfer, repair, and write-back logic
+- `src/team`: team manager, mailbox, task board
+- `src/tools`: built-in tool definitions
+- `src/services`: runtime services and diagnostics
+- `src/tasks`: local task runner and task framework
+- `src/bridge`: session bridge import/export/restore
+- `src/model`: heuristic and OpenAI-compatible model clients
+- `src/utils`: snapshots, shell info, release info, summaries, worktree helpers
+
+## Runtime Data Directories
+
+At runtime, local state is stored under:
+
+- `.clean-agent/settings.json`
+- `.clean-agent/sessions/`
+- `.clean-agent/snapshots/`
+- `.clean-agent/runtime.log`
+- `.clean-agent/tasks/`
+- `.clean-agent/skills/`
+- `.clean-agent/agents/`
+- `.clean-agent/output-styles/`
+
+## Current Boundaries
+
+The project is already substantial, but there are still boundaries:
+
+- heuristic mode is still limited compared with a real model
+- skill generalization is real, but stronger automatic skill selection can be improved
+- experience transfer is wired in, but the write-back and matching quality can still be deepened
+- terminal UX is intentionally lightweight, not a full graphical interface
+- background service behavior is still simpler than a full daemonized production runtime
+
+## Related Docs
+
+- [IMPLEMENTED_FEATURES.md](/home/ubuntu/dev/clean-agent-standalone/IMPLEMENTED_FEATURES.md)
+
+# study-agent
