@@ -1,0 +1,4 @@
+node_modules
+dist
+.clean-agent
+tmp

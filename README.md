@@ -1,4 +1,4 @@
-# Clean Agent
+# STUDY Agent
 
 `clean-agent` is a clean-room starter project for rebuilding a terminal-first AI agent without copying the reverse-engineered code in this repository.
 
